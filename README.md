@@ -12,4 +12,4 @@ Ejecuta sh test.sh con Python 3, texlua, zip y unzip. Los tests usan un catálog
 
 ## Publicar
 
-Cada push a main y cada pull request ejecuta pruebas y genera un artefacto. Para publicar una versión, sincroniza las versiones de build.py, los módulos y las pruebas. Sube una etiqueta vX.Y.Z coincidente. GitHub Actions crea una release con el ZIP y su SHA-256. El empaquetado incluye únicamente los módulos de build.py. Si cambia la base, revisa esa lista y la compatibilidad del instalador. El actualizador remoto desde la Kindle queda pendiente.
+Cada push a main y cada pull request ejecuta pruebas y genera un artefacto. Para publicar una versión, sincroniza las versiones de build.py, los módulos y las pruebas. Sube el cambio a main. Si la versión ya existe, se conserva la publicación anterior. También se admite una etiqueta vX.Y.Z coincidente. GitHub Actions crea una release con el ZIP y su SHA-256. El empaquetado incluye únicamente los módulos de build.py. Si cambia la base, revisa esa lista y la compatibilidad del instalador. El actualizador remoto desde la Kindle queda pendiente.
