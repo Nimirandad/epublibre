@@ -1,7 +1,7 @@
 from pathlib import Path
 Path("dist").mkdir(exist_ok=True)
 root=Path("epublibre.koplugin")
-s="""-- ePubLibre 0.7.3 single-file update for 0.6.1. Drop into ui/app.lua.
+s="""-- ePubLibre 0.7.4 single-file update for 0.6.1. Drop into ui/app.lua.
 local overrides={}
 """
 for name in ['config/options','config/library','core/validate','services/maintenance','services/health','services/background','services/transfers','ui/download','ui/app']:

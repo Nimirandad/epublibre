@@ -138,7 +138,7 @@ return function(loadPart,root)
     end
     local function offlineTest()
         local function exists(path) return fs.attributes(root..path,"size") and "present" or "missing" end
-        local lines={"ePubLibre 0.7.3","Index: "..exists("data/epl.tsv"),"aria2c: "..exists("aria2c"),
+        local lines={"ePubLibre 0.7.4","Index: "..exists("data/epl.tsv"),"aria2c: "..exists("aria2c"),
             "Favorites: "..#library.get("favorites"),"Recent releases: "..#library.get("recent")}
         for i,event in ipairs(library.get("events")) do
             if i<=5 then lines[#lines+1]=event end
@@ -193,32 +193,36 @@ return function(loadPart,root)
             end)
         end)
     end
+    local function cleanup()
+        if downloads.busy() or net.busy() then return msg("Wait for active requests to finish.") end
+        local cache=root.."cache/"
+        if not fs.attributes(cache) then return msg("Cache empty.") end
+        local candidates={}
+        for file in fs.dir(cache) do
+            local path=cache..file
+            local t=fs.attributes(path,"modification")
+            local cover=file:match("^%d+%.jpg$")
+            local stale=file:match("^%d+%-%d+%.part$") or file:match("^%d+%-%d+%.status$")
+            if t and fs.attributes(path,"mode")=="file" and (cover or (stale and os.time()-t>86400)) then
+                candidates[#candidates+1]={path,t}
+            end
+        end
+        if #candidates==0 then return msg("No removable cache files.") end
+        ask("Delete "..#candidates.." cached covers and old HTTP temporary files? DHT and transfers are preserved.",function()
+            if downloads.busy() or net.busy() then return msg("Wait for active requests to finish.") end
+            local n=0
+            for _,v in ipairs(candidates) do
+                if fs.attributes(v[1],"modification")==v[2] and fs.attributes(v[1],"mode")=="file" and os.remove(v[1]) then n=n+1 end
+            end
+            msg(n.." cache files removed.")
+        end)
+    end
     local function diagnostics()
         local d
         local function option(label,fn)
             return {{text=label,callback=function() ui:close(d) fn() end}}
         end
-        local function cleanup()
-            local cache=root.."cache/"
-            if not fs.attributes(cache) then return msg("Cache empty.") end
-            local candidates={}
-            for file in fs.dir(cache) do
-                if file:match("^%d+%-%d+%.part$") or file:match("^%d+%-%d+%.status$") then
-                    local path=cache..file
-                    local t=fs.attributes(path,"modification")
-                    if t and os.time()-t>86400 then candidates[#candidates+1]={path,t} end
-                end
-            end
-            if #candidates==0 then return msg("No stale HTTP files.") end
-            ask("Delete "..#candidates.." HTTP temporary files older than 24 hours?",function()
-                local n=0
-                for _,v in ipairs(candidates) do
-                    if fs.attributes(v[1],"modification")==v[2] and os.remove(v[1]) then n=n+1 end
-                end
-                msg(n.." temporary files removed.")
-            end)
-        end
-        d=require("ui/widget/buttondialog"):new{title="ePubLibre 0.7.3 · Diagnostics",buttons={
+        d=require("ui/widget/buttondialog"):new{title="ePubLibre 0.7.4 · Diagnostics",buttons={
             option("Run all & export",runAll),
             option("Status & offline test",offlineTest),
             option("HTTPS test",function()
@@ -234,7 +238,7 @@ return function(loadPart,root)
                     downloads.download({},nil,true)
                 end)
             end),
-            option("Review old HTTP files",cleanup),
+            option("Clear safe cache",cleanup),
             option("Close",function() end),
         }}
         ui:show(d)
@@ -314,6 +318,7 @@ return function(loadPart,root)
                     G_reader_settings:saveSetting("epublibre_result_limit",50)
                 end)
             end)
+            row("Clear safe cache",cleanup)
             row("Install local ZIP",function() if not downloads.busy() then install(false) end end)
             row("Restore 0.6.1",function() if not downloads.busy() then install("factory") end end)
             row("Rollback",function() if not downloads.busy() then install(true) end end)
@@ -322,5 +327,5 @@ return function(loadPart,root)
             dialog.close_callback=function() ui:close(dialog) end
             ui:show(dialog)
         end,
-        about=function() msg("ePubLibre 0.7.3\n71,506 offline records · Historical index\nOptional Local BitTorrent") end}
+        about=function() msg("ePubLibre 0.7.4\n71,506 offline records · Historical index\nOptional Local BitTorrent") end}
 end

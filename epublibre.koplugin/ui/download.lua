@@ -29,7 +29,33 @@ return function(ui,start,library,msg,opt)
         menu.close_callback=function() ui:close(menu) end
         ui:show(menu)
     end
-    -- Publish only the verified EPUB; keep transfer diagnostics outside documents.
+    -- Remove only known auxiliary files from a completed transfer.
+    local function cleanTransfer(source)
+        local fs=require("libs/libkoreader-lfs")
+        local dir=source:match("^(.*)/book%.epub$")
+        if not dir then return false end
+        local hash=dir:match("^/mnt/us/Books/BT%-(%x+)%-%d+%-%d+$")
+            or dir:match("^/mnt/us/documents/BT%-(%x+)%-%d+%-%d+$")
+        if not hash or #hash~=40 or fs.attributes(source) then return false end
+        local f=io.open(dir.."/download.exit","r")
+        if not f then return false end
+        local code=f:read("*n") f:close()
+        if code~=0 then return false end
+        local allowed={ [hash..".torrent"]=true, ["phase.txt"]=true, cancel=true,
+            ["metadata.log"]=true,["download.log"]=true,["metadata.exit"]=true,
+            ["download.exit"]=true,["metadata.exit.old"]=true,["download.exit.old"]=true,
+            ["book.epub.aria2"]=true,[hash..".torrent.aria2"]=true }
+        local names={}
+        for name in fs.dir(dir) do
+            if allowed[name] and fs.attributes(dir.."/"..name,"mode")=="file" then
+                names[#names+1]=name
+            end
+        end
+        local ok=true
+        for _,name in ipairs(names) do if not os.remove(dir.."/"..name) then ok=false end end
+        return fs.rmdir(dir) and ok or false
+    end
+    -- Publish only the verified EPUB before removing transfer diagnostics.
     local function publish(book,source)
         local fs=require("libs/libkoreader-lfs")
         local root="/mnt/us/documents/"
@@ -105,7 +131,9 @@ return function(ui,start,library,msg,opt)
             ui:close(modal)
             library.log("Transfer "..stage)
             if finish then return finish(stage=="probe_ok",value or stage) end
+            local completedSource
             if stage=="done" then
+                completedSource=value
                 local path,err=publish(book,value)
                 if not path then return msg(err) end
                 value=path
@@ -120,6 +148,10 @@ return function(ui,start,library,msg,opt)
             if stage=="cancelled" then return msg("Cancelled. Partial files retained.") end
             local b={title=book.title,author=book.author,id=book.id or value,path=value}
             library.push("books",b)
+            if completedSource then
+                local ok,cleaned=pcall(cleanTransfer,completedSource)
+                if not ok or not cleaned then library.log("Auxiliary files retained: cleanup incomplete") end
+            end
             done(b)
         end
         local ok,result=pcall(start,h,event,probe,resume)

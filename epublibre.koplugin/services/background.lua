@@ -88,5 +88,5 @@ return function(root,ui,log,notify,opt)
         end
         ui:scheduleIn(0.3,poll)
     end
-    return {fetch=fetch,cover=cover}
+    return {fetch=fetch,cover=cover,busy=function() return active end}
 end
