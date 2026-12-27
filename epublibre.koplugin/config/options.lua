@@ -10,7 +10,6 @@ return function(store)
         {"max","EPUB limit (MiB)",64,16,32,96},
         {"reserve","Reserve (MiB)",100,64,150,200},
         {"covers","Cached covers",24,12,48},
-        {"folder","Save in","Books","documents"},
         {"logging","Log","Normal","Errors only"},
         {"compat","Compatibility","Standard","Simple UI"},
     }

@@ -29,9 +29,31 @@ return function(ui,start,library,msg,opt)
         menu.close_callback=function() ui:close(menu) end
         ui:show(menu)
     end
+    -- Publish only the verified EPUB; keep transfer diagnostics outside documents.
+    local function publish(book,source)
+        local fs=require("libs/libkoreader-lfs")
+        local root="/mnt/us/documents/"
+        local title=tostring(book.title or "Book")
+        title=title:gsub('[%c/\\:*?"<>|]','_'):gsub('^%s+',''):gsub('[%s%.]+$','')
+        if title=="" then title="Book" end
+        if #title>180 then
+            local cut=181
+            while cut>1 and title:byte(cut) and title:byte(cut)>=128 and title:byte(cut)<192 do cut=cut-1 end
+            title=title:sub(1,cut-1)
+        end
+        if not fs.attributes(root) and not fs.mkdir(root) then return nil,"Cannot create documents." end
+        local dest=root..title..".epub"
+        local n=2
+        while fs.attributes(dest) do
+            dest=root..title.." ("..n..").epub"
+            n=n+1
+        end
+        if not os.rename(source,dest) then return nil,"Cannot move EPUB. Recover from Settings > Transfers." end
+        return dest
+    end
     local function done(b)
         dialog("Ready to read\n"..b.title,{{"Read now",function() read(b) end},
-            {"Go to Library",books},{"Close"}})
+            {"Plugin download history",books},{"Close"}})
     end
     local function download(book,h,probe,resume,finish)
         if not probe and opt and not resume then
@@ -83,6 +105,11 @@ return function(ui,start,library,msg,opt)
             ui:close(modal)
             library.log("Transfer "..stage)
             if finish then return finish(stage=="probe_ok",value or stage) end
+            if stage=="done" then
+                local path,err=publish(book,value)
+                if not path then return msg(err) end
+                value=path
+            end
             if job and (stage=="done" or (stage=="cancelled" and not paused)) then library.push("pending",job,nil,true) end
             if stage=="cancelled" and paused then return msg("Paused. Settings > Transfers to resume.") end
             if stage=="probe_ok" then return msg("Ubuntu metadata received via DHT or tracker. No ISO downloaded.") end

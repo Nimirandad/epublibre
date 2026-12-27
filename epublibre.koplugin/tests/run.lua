@@ -29,7 +29,7 @@ local store={readSetting=function(s,k) return s[k] end,saveSetting=function(s,k,
 assert(part("config/settings")(store).cycle()==100)
 assert(part("config/settings")(store).limit()==100)
 package.preload["ui/widget/container/widgetcontainer"]=function() return {extend=function(_,o)return o end} end
-package.preload["ui/uimanager"]=function() return {show=function(_,o) assert(o.text:find("0.7.2",1,true)) end} end
+package.preload["ui/uimanager"]=function() return {show=function(_,o) assert(o.text:find("0.7.3",1,true)) end} end
 package.preload["ui/widget/infomessage"]=function() return {new=function(_,o)return o end} end
 G_reader_settings=store
 local p=dofile("./main.lua")

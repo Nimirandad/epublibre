@@ -23,7 +23,7 @@ return function(base,V,ui,root,checkBinary,opt,health)
         return sum:sub(1,64)==digest and run(bin.." -v >/dev/null 2>&1")
     end
     local function start(hash,event,probe,resume)
-        local root=fixedRoot or ("/mnt/us/"..get("folder","Books").."/")
+        local root=fixedRoot or "/mnt/us/Books/"
         local timeout=probe and 90 or get("timeout",300)
         local max=get("max",64)
         if probe then hash="01c137287d6f0ed05a56742dae794f632c79ff3d" end

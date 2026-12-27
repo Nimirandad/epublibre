@@ -138,7 +138,7 @@ return function(loadPart,root)
     end
     local function offlineTest()
         local function exists(path) return fs.attributes(root..path,"size") and "present" or "missing" end
-        local lines={"ePubLibre 0.7.2","Index: "..exists("data/epl.tsv"),"aria2c: "..exists("aria2c"),
+        local lines={"ePubLibre 0.7.3","Index: "..exists("data/epl.tsv"),"aria2c: "..exists("aria2c"),
             "Favorites: "..#library.get("favorites"),"Recent releases: "..#library.get("recent")}
         for i,event in ipairs(library.get("events")) do
             if i<=5 then lines[#lines+1]=event end
@@ -218,7 +218,7 @@ return function(loadPart,root)
                 msg(n.." temporary files removed.")
             end)
         end
-        d=require("ui/widget/buttondialog"):new{title="ePubLibre 0.7.2 · Diagnostics",buttons={
+        d=require("ui/widget/buttondialog"):new{title="ePubLibre 0.7.3 · Diagnostics",buttons={
             option("Run all & export",runAll),
             option("Status & offline test",offlineTest),
             option("HTTPS test",function()
@@ -322,5 +322,5 @@ return function(loadPart,root)
             dialog.close_callback=function() ui:close(dialog) end
             ui:show(dialog)
         end,
-        about=function() msg("ePubLibre 0.7.2\n71,506 offline records · Historical index\nOptional Local BitTorrent") end}
+        about=function() msg("ePubLibre 0.7.3\n71,506 offline records · Historical index\nOptional Local BitTorrent") end}
 end

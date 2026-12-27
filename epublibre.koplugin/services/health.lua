@@ -14,7 +14,7 @@ return function(root,fs)
         return data:match("wlan%d+%s+00000000") and "Wi-Fi route" or "no wlan default route"
     end
     local function report()
-        local rows={"ePubLibre 0.7.2 · local checks","Clock: "..os.date("%Y-%m-%d %H:%M"),"IPv4: "..route()}
+        local rows={"ePubLibre 0.7.3 · local checks","Clock: "..os.date("%Y-%m-%d %H:%M"),"IPv4: "..route()}
         for _,cmd in ipairs({"curl","sha256sum","sh","unzip","grep","head","df","tail","sleep"}) do
             rows[#rows+1]=cmd..(run("command -v "..cmd)=="" and ": missing" or ": OK")
         end
