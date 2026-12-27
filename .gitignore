@@ -1,0 +1,9 @@
+**/cache/
+**/data/epl.tsv
+**/aria2c
+*.log
+*.previous
+diagnostics.txt
+dist/
+*.pem
+.env
