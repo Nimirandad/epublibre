@@ -14,7 +14,7 @@ return function(loadPart,root)
     end
     local opt=loadPart("config/options")(G_reader_settings)
     local health=loadPart("services/health")(root,require("libs/libkoreader-lfs"))
-    local releases=loadPart("services/releases")(root,ui,ask,msg,"0.8.0")
+    local releases=loadPart("services/releases")(root,ui,ask,msg,"0.8.1")
     local install=loadPart("services/maintenance")(root,ask,msg)
     local start=loadPart("services/transfers")(root,loadPart("core/validate"),ui,nil,nil,opt,health)
     local downloads=loadPart("ui/download")(ui,start,library,msg,opt)
@@ -139,7 +139,7 @@ return function(loadPart,root)
     end
     local function offlineTest()
         local function exists(path) return fs.attributes(root..path,"size") and "present" or "missing" end
-        local lines={"ePubLibre 0.8.0","Index: "..exists("data/epl.tsv"),"aria2c: "..exists("aria2c"),
+        local lines={"ePubLibre 0.8.1","Index: "..exists("data/epl.tsv"),"aria2c: "..exists("aria2c"),
             "Favorites: "..#library.get("favorites"),"Recent releases: "..#library.get("recent")}
         for i,event in ipairs(library.get("events")) do
             if i<=5 then lines[#lines+1]=event end
@@ -223,7 +223,7 @@ return function(loadPart,root)
         local function option(label,fn)
             return {{text=label,callback=function() ui:close(d) fn() end}}
         end
-        d=require("ui/widget/buttondialog"):new{title="ePubLibre 0.8.0 · Diagnostics",buttons={
+        d=require("ui/widget/buttondialog"):new{title="ePubLibre 0.8.1 · Diagnostics",buttons={
             option("Run all & export",runAll),
             option("Status & offline test",offlineTest),
             option("HTTPS test",function()
@@ -329,5 +329,5 @@ return function(loadPart,root)
             dialog.close_callback=function() ui:close(dialog) end
             ui:show(dialog)
         end,
-        about=function() msg("ePubLibre 0.8.0\n71,506 offline records · Historical index\nOptional Local BitTorrent") end}
+        about=function() msg("ePubLibre 0.8.1\n71,506 offline records · Historical index\nOptional Local BitTorrent") end}
 end

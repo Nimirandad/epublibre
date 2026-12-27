@@ -23,8 +23,6 @@ local function drain()
     error("timeout")
 end
 local api=dofile("services/releases.lua")(dir,ui,function(_,cb)confirm=cb end,function(m)message=m end,"0.8.0",out)
-api.check() assert(message:find("Private"))
-write(dir.."github.token","github_pat_fake_test")
 write(out,"keep")
 api.check() drain() assert(message:find("Up to date"),message)
 tag="v0.8.1"

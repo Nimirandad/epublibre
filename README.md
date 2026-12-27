@@ -14,8 +14,8 @@ Ejecuta sh test.sh con Python 3, texlua, zip y unzip. Los tests usan un catálog
 
 Cada push a main y cada pull request ejecuta pruebas y genera un artefacto. Para publicar una versión, sincroniza las versiones de build.py, los módulos y las pruebas. Sube el cambio a main. Si la versión ya existe, se conserva la publicación anterior. También se admite una etiqueta vX.Y.Z coincidente. GitHub Actions crea una release con el ZIP y su SHA-256. El empaquetado incluye únicamente los módulos de build.py. Si cambia la base, revisa esa lista y la compatibilidad del instalador. 
 
-## Buscar y descargar desde la 0.8.0
+## Buscar y descargar desde la 0.8.1
 
-Crea un token de GitHub de tipo fine-grained limitado a Nimirandad/epublibre con Contents en Read-only y sin permisos adicionales. Guarda solo su valor como texto plano en /mnt/us/koreader/plugins/epublibre.koplugin/github.token mediante SFTP. Este archivo es legible por quien tenga acceso al almacenamiento del Kindle. Usa caducidad corta, revócalo si pierdes el dispositivo y evita incluirlo en copias compartidas.
+Con Wi-Fi activo, abre Settings → Check for updates. La consulta es manual y pública. No requiere cuenta ni token. Si hay una versión estable superior, confirma la descarga. El plugin compara el tamaño y el SHA-256 publicados en GitHub antes de reemplazar /mnt/us/epl-update.zip. El código instalado queda intacto. Para instalar manualmente utiliza Install local ZIP. La prueba local simula las respuestas de GitHub.
 
-Con Wi-Fi activo, abre Settings → Check for updates. Si hay una versión estable superior, confirma la descarga. El plugin compara el tamaño y el SHA-256 publicados en GitHub antes de reemplazar /mnt/us/epl-update.zip. El código instalado queda intacto. Para instalar manualmente utiliza Install local ZIP. La prueba de red local simula las respuestas de GitHub.
+Si usaste un token con la 0.8.0, puedes revocarlo y quitar github.token. La 0.8.1 ignora ese archivo.

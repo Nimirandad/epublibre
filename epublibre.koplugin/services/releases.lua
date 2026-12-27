@@ -1,7 +1,6 @@
 -- Read-only GitHub Releases client. Never executes or installs downloaded code.
 return function(root,ui,ask,msg,current,destination)
     local target=destination or "/mnt/us/epl-update.zip"
-    local token=root.."github.token"
     local active=false
     local function version(s)
         local a,b,c=tostring(s):match("^v?(%d+)%.(%d+)%.(%d+)$")
@@ -26,13 +25,10 @@ return function(root,ui,ask,msg,current,destination)
         -- Only the API call receives credentials. Follow a signed asset redirect separately.
         local script=[=[
 umask 077
-key=$(head -c 512 TOKEN | tr -d '\r\n')
-case "$key" in *[!a-zA-Z0-9_]*|'') exit 81;; github_pat_*) ;; *) exit 81;; esac
 fetch() {
   curl -q -sS --proto '=https' --connect-timeout 8 --max-time 25 --max-filesize 524288 -o TMP -K - "$@"
 }
-response=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | fetch -H 'Accept: ACCEPT' -w '%{http_code} %{redirect_url}' https://api.github.com/repos/Nimirandad/epublibre/releases/ENDPOINT) || exit $?
-unset key
+response=$(fetch -H 'Accept: ACCEPT' -w '%{http_code} %{redirect_url}' https://api.github.com/repos/Nimirandad/epublibre/releases/ENDPOINT </dev/null) || exit $?
 case "$response" in
   "200 "*) exit 0 ;;
   "302 https://release-assets.githubusercontent.com/"*|"302 https://objects.githubusercontent.com/"*)
@@ -44,7 +40,7 @@ case "$response" in
   *) exit 85 ;;
 esac
 ]=]
-        script=script:gsub("TOKEN",token):gsub("TMP",tmp):gsub("ACCEPT",accept):gsub("ENDPOINT",endpoint)
+        script=script:gsub("TMP",tmp):gsub("ACCEPT",accept):gsub("ENDPOINT",endpoint)
         local cmd="( (\n"..script.."\n); echo $? >"..status.." ) </dev/null >/dev/null 2>&1 &"
         local ok=os.execute(cmd)
         if ok~=0 and ok~=true then return msg("Cannot start curl.") end
@@ -61,8 +57,8 @@ esac
             os.remove(status)
             if code~=0 then
                 os.remove(tmp)
-                local reasons={[81]="Add a read-only GitHub token to epublibre.koplugin/github.token",
-                    [84]="Check token access, API limits and latest release.",[60]="TLS certificate rejected.",[6]="DNS failed.",[28]="GitHub timed out."}
+                local reasons={
+                    [84]="Check GitHub API limits and public release access.",[60]="TLS certificate rejected.",[6]="DNS failed.",[28]="GitHub timed out."}
                 return msg(reasons[code] or "Update request failed ("..tostring(code or "timeout")..").")
             end
             local success,err=pcall(callback,tmp)
@@ -72,9 +68,6 @@ esac
         ui:scheduleIn(0.3,poll)
     end
     local function check()
-        if not read(token,512):match("^github_pat_[%w_]+%s*$") then
-            return msg("Private repository. Save a fine-grained token (Contents: read only) in "..token)
-        end
         request(nil,function(path)
             local release=require("json").decode(read(path,524288))
             local tag=release.tag_name
