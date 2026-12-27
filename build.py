@@ -1,10 +1,10 @@
 from pathlib import Path
 Path("dist").mkdir(exist_ok=True)
 root=Path("epublibre.koplugin")
-s="""-- ePubLibre 0.7.4 single-file update for 0.6.1. Drop into ui/app.lua.
+s="""-- ePubLibre 0.8.0 single-file update for 0.6.1. Drop into ui/app.lua.
 local overrides={}
 """
-for name in ['config/options','config/library','core/validate','services/maintenance','services/health','services/background','services/transfers','ui/download','ui/app']:
+for name in ['config/options','config/library','core/validate','services/releases','services/maintenance','services/health','services/background','services/transfers','ui/download','ui/app']:
  s+='\n-- '+name+'\noverrides["'+name+'"]=function()\n'+(root/(name+'.lua')).read_text()+'\nend\n'
 s+="""
 return function(original,root)

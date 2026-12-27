@@ -13,4 +13,5 @@ fi
 texlua tests/run.lua
 texlua tests/reader.lua
 texlua tests/dht.lua "$tmp"
+sh tests/releases.sh
 sh tests/flow.sh
