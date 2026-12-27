@@ -1,6 +1,6 @@
 # ePubLibre para KOReader
 
-Plugin experimental independiente para Kindle. La versión 0.7.4 se distribuye como actualización de una instalación 0.6.1 con instalador local 0.7.x. El catálogo histórico y el binario opcional aria2c se mantienen en el dispositivo. BASE-0.6.1.txt documenta el origen y los requisitos de esa instalación.
+Plugin experimental independiente para Kindle. La versión 0.7.4 guarda los EPUB en documents, evita sobrescribir títulos y limpia auxiliares de transferencias finalizadas. La limpieza de caché es opcional. El plugin se distribuye como actualización de una instalación 0.6.1 con instalador local 0.7.x. El catálogo histórico y el binario opcional aria2c se mantienen en el dispositivo. BASE-0.6.1.txt documenta el origen y los requisitos de esa instalación.
 
 ## Actualizar
 
