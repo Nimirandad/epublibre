@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 python3 build.py
+sh kindle/test.sh
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 cp -R epublibre.koplugin "$tmp/plugin"

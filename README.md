@@ -19,3 +19,9 @@ Cada push a main y cada pull request ejecuta pruebas y genera un artefacto. Para
 Con Wi-Fi activo, abre Settings → Check for updates. La consulta es manual y pública. No requiere cuenta ni token. Si hay una versión estable superior, confirma la descarga. El plugin compara el tamaño y el SHA-256 publicados en GitHub antes de reemplazar /mnt/us/epl-update.zip. El código instalado queda intacto. Para instalar manualmente utiliza Install local ZIP. La prueba local simula las respuestas de GitHub.
 
 Si usaste un token con la 0.8.0, puedes revocarlo y quitar github.token. La 0.8.1 ignora ese archivo.
+
+## Comando opcional para la barra de Kindle
+
+Guarda kindle/eplupdate.sh en /mnt/us/documents/eplupdate.sh. Con el Universal Hotfix y Wi-Fi activo, abre ePubLibre Update en la biblioteca Kindle. La primera ejecución también intenta registrar ;eplupdate superponiendo una copia temporal de kpp_sys_cmds.json mediante bind mount. No remonta la raíz en escritura. Reinicia la Kindle para retirar el registro. Abre otra vez el scriptlet para recuperarlo.
+
+Si el firmware mantiene los comandos en memoria o impide el montaje, usa el acceso de la biblioteca. El resultado se guarda en /mnt/us/epl-update.txt. El comando verifica el ZIP con el SHA-256 de la misma publicación y nunca instala código. La verificación detecta corrupción, no protege contra una cuenta de publicación comprometida. Las pruebas simulan el montaje y GitHub. El registro requiere validación en el dispositivo.
